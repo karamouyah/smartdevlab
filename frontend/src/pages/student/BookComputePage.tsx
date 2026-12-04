@@ -111,7 +111,7 @@ export const BookComputePage: React.FC = () => {
         </div>
 
         {/* Sticky Checkout Summary Ticket */}
-        <div className="panel" style={{ position: "sticky", top: 76 }}>
+        <div className="panel summary-sticky">
           <div className="panel-header">
             <h3>Reservation Summary</h3>
           </div>

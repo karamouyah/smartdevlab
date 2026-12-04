@@ -135,74 +135,76 @@ export const AdminConsolePage: React.FC = () => {
             <RefreshCw size={13} /> Refresh
           </button>
         </div>
-        <table>
-          <thead>
-            <tr>
-              <th>Resource</th>
-              <th>Type &amp; Specs</th>
-              <th>Status</th>
-              <th>Telemetry (CPU / Temp)</th>
-              <th>Control <InfoHint text="Isolating a faulty node sets it to MAINTENANCE and rejects new reservations until restored." /></th>
-            </tr>
-          </thead>
-          <tbody>
-            {health.map(({ resource, latestTelemetry }) => (
-              <tr key={resource.id}>
-                <td>
-                  <strong>{resource.name}</strong>
-                  {resource.lockerDoorId && (
-                    <div className="mono" style={{ color: "var(--muted)" }}>Door #{resource.lockerDoorId}</div>
-                  )}
-                </td>
-                <td>
-                  <span className="status-tag tag-neutral">{resource.category}</span>{" "}
-                  <span style={{ fontSize: "0.82rem", color: "var(--ink-secondary)" }}>{resource.specs}</span>
-                </td>
-                <td>
-                  <span className={`status-tag ${
-                    resource.status === "AVAILABLE" ? "tag-ok" :
-                    resource.status === "MAINTENANCE" ? "tag-bad" : "tag-warn"
-                  }`}>
-                    <span className={`dot ${resource.status === "AVAILABLE" ? "dot-green" : resource.status === "MAINTENANCE" ? "dot-red" : "dot-amber"}`} />
-                    {resource.status}
-                  </span>
-                </td>
-                <td style={{ minWidth: 190 }}>
-                  {latestTelemetry ? (
-                    <div>
-                      <div className="mono" style={{ display: "flex", justifyContent: "space-between" }}>
-                        <span>{latestTelemetry.cpuPct}% CPU</span>
-                        <span style={{ color: latestTelemetry.tempC >= 85 ? "var(--danger)" : "var(--ink)", fontWeight: 600 }}>
-                          {latestTelemetry.tempC}°C
-                        </span>
-                      </div>
-                      <div className="meter-track">
-                        <div
-                          className="meter-fill"
-                          style={{
-                            width: `${Math.min(100, latestTelemetry.cpuPct)}%`,
-                            background: latestTelemetry.tempC >= 85 ? "var(--danger)" : "#10b981",
-                          }}
-                        />
-                      </div>
-                    </div>
-                  ) : (
-                    <span style={{ color: "var(--muted)", fontSize: "0.8rem" }}>—</span>
-                  )}
-                </td>
-                <td>
-                  <button
-                    className={`btn ${resource.status === "MAINTENANCE" ? "btn-primary" : "btn-danger"}`}
-                    onClick={() => toggleIsolation(resource.id, resource.status === "MAINTENANCE")}
-                  >
-                    <Wrench size={13} />
-                    {resource.status === "MAINTENANCE" ? "Restore" : "Isolate"}
-                  </button>
-                </td>
+        <div className="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Resource</th>
+                <th>Type &amp; Specs</th>
+                <th>Status</th>
+                <th>Telemetry (CPU / Temp)</th>
+                <th>Control <InfoHint text="Isolating a faulty node sets it to MAINTENANCE and rejects new reservations until restored." /></th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {health.map(({ resource, latestTelemetry }) => (
+                <tr key={resource.id}>
+                  <td>
+                    <strong>{resource.name}</strong>
+                    {resource.lockerDoorId && (
+                      <div className="mono" style={{ color: "var(--muted)" }}>Door #{resource.lockerDoorId}</div>
+                    )}
+                  </td>
+                  <td>
+                    <span className="status-tag tag-neutral">{resource.category}</span>{" "}
+                    <span style={{ fontSize: "0.82rem", color: "var(--ink-secondary)" }}>{resource.specs}</span>
+                  </td>
+                  <td>
+                    <span className={`status-tag ${
+                      resource.status === "AVAILABLE" ? "tag-ok" :
+                      resource.status === "MAINTENANCE" ? "tag-bad" : "tag-warn"
+                    }`}>
+                      <span className={`dot ${resource.status === "AVAILABLE" ? "dot-green" : resource.status === "MAINTENANCE" ? "dot-red" : "dot-amber"}`} />
+                      {resource.status}
+                    </span>
+                  </td>
+                  <td style={{ minWidth: 190 }}>
+                    {latestTelemetry ? (
+                      <div>
+                        <div className="mono" style={{ display: "flex", justifyContent: "space-between" }}>
+                          <span>{latestTelemetry.cpuPct}% CPU</span>
+                          <span style={{ color: latestTelemetry.tempC >= 85 ? "var(--danger)" : "var(--ink)", fontWeight: 600 }}>
+                            {latestTelemetry.tempC}°C
+                          </span>
+                        </div>
+                        <div className="meter-track">
+                          <div
+                            className="meter-fill"
+                            style={{
+                              width: `${Math.min(100, latestTelemetry.cpuPct)}%`,
+                              background: latestTelemetry.tempC >= 85 ? "var(--danger)" : "#10b981",
+                            }}
+                          />
+                        </div>
+                      </div>
+                    ) : (
+                      <span style={{ color: "var(--muted)", fontSize: "0.8rem" }}>—</span>
+                    )}
+                  </td>
+                  <td>
+                    <button
+                      className={`btn ${resource.status === "MAINTENANCE" ? "btn-primary" : "btn-danger"}`}
+                      onClick={() => toggleIsolation(resource.id, resource.status === "MAINTENANCE")}
+                    >
+                      <Wrench size={13} />
+                      {resource.status === "MAINTENANCE" ? "Restore" : "Isolate"}
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
 
       <div className="grid-2">
@@ -232,31 +234,33 @@ export const AdminConsolePage: React.FC = () => {
             <button className="btn btn-primary" type="submit">Allocate Hours</button>
           </form>
 
-          <table style={{ marginTop: 14 }}>
-            <thead>
-              <tr>
-                <th>Student</th>
-                <th>Balance</th>
-                <th>State</th>
-              </tr>
-            </thead>
-            <tbody>
-              {students.map((s) => (
-                <tr key={s.id}>
-                  <td>
-                    <strong>{s.fullName}</strong>
-                    <div className="mono" style={{ color: "var(--muted)" }}>{s.email}</div>
-                  </td>
-                  <td className="mono" style={{ fontWeight: 600 }}>{s.hourQuota.toFixed(1)}h</td>
-                  <td>
-                    <span className={`status-tag ${s.blocked ? "tag-bad" : "tag-ok"}`}>
-                      {s.blocked ? "Blocked" : "Active"}
-                    </span>
-                  </td>
+          <div className="table-scroll" style={{ marginTop: 14 }}>
+            <table>
+              <thead>
+                <tr>
+                  <th>Student</th>
+                  <th>Balance</th>
+                  <th>State</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {students.map((s) => (
+                  <tr key={s.id}>
+                    <td>
+                      <strong>{s.fullName}</strong>
+                      <div className="mono" style={{ color: "var(--muted)" }}>{s.email}</div>
+                    </td>
+                    <td className="mono" style={{ fontWeight: 600 }}>{s.hourQuota.toFixed(1)}h</td>
+                    <td>
+                      <span className={`status-tag ${s.blocked ? "tag-bad" : "tag-ok"}`}>
+                        {s.blocked ? "Blocked" : "Active"}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
 
         <div className="panel">
@@ -287,35 +291,37 @@ export const AdminConsolePage: React.FC = () => {
             <button className="btn btn-primary" type="submit">Add Image</button>
           </form>
 
-          <table style={{ marginTop: 14 }}>
-            <thead>
-              <tr>
-                <th>Image</th>
-                <th>Status</th>
-                <th>Toggle</th>
-              </tr>
-            </thead>
-            <tbody>
-              {images.map((img) => (
-                <tr key={img.id}>
-                  <td>
-                    <strong>{img.name}</strong> ({img.version})
-                    <div className="mono" style={{ color: "var(--muted)" }}>{img.dockerRef}</div>
-                  </td>
-                  <td>
-                    <span className={`status-tag ${img.active ? "tag-ok" : "tag-bad"}`}>
-                      {img.active ? "Active" : "Disabled"}
-                    </span>
-                  </td>
-                  <td>
-                    <button className="btn btn-outline" onClick={() => handleToggleImage(img.id, img.active)}>
-                      {img.active ? "Disable" : "Enable"}
-                    </button>
-                  </td>
+          <div className="table-scroll" style={{ marginTop: 14 }}>
+            <table>
+              <thead>
+                <tr>
+                  <th>Image</th>
+                  <th>Status</th>
+                  <th>Toggle</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {images.map((img) => (
+                  <tr key={img.id}>
+                    <td>
+                      <strong>{img.name}</strong> ({img.version})
+                      <div className="mono" style={{ color: "var(--muted)" }}>{img.dockerRef}</div>
+                    </td>
+                    <td>
+                      <span className={`status-tag ${img.active ? "tag-ok" : "tag-bad"}`}>
+                        {img.active ? "Active" : "Disabled"}
+                      </span>
+                    </td>
+                    <td>
+                      <button className="btn btn-outline" onClick={() => handleToggleImage(img.id, img.active)}>
+                        {img.active ? "Disable" : "Enable"}
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </AppShell>

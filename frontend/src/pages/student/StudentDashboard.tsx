@@ -323,26 +323,28 @@ export const StudentDashboard: React.FC = () => {
           <div className="panel-header">
             <h3>Quota Ledger</h3>
           </div>
-          <table>
-            <thead>
-              <tr>
-                <th>Event</th>
-                <th>Delta</th>
-                <th>Note</th>
-              </tr>
-            </thead>
-            <tbody>
-              {quotas.map((q) => (
-                <tr key={q.id}>
-                  <td><span className="status-tag tag-neutral">{q.reason}</span></td>
-                  <td className="mono" style={{ fontWeight: 600, color: q.deltaHours >= 0 ? "var(--success)" : "var(--danger)" }}>
-                    {q.deltaHours > 0 ? `+${q.deltaHours}` : q.deltaHours}h
-                  </td>
-                  <td style={{ fontSize: "0.81rem", color: "var(--ink-secondary)" }}>{q.note}</td>
+          <div className="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Event</th>
+                  <th>Delta</th>
+                  <th>Note</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {quotas.map((q) => (
+                  <tr key={q.id}>
+                    <td><span className="status-tag tag-neutral">{q.reason}</span></td>
+                    <td className="mono" style={{ fontWeight: 600, color: q.deltaHours >= 0 ? "var(--success)" : "var(--danger)" }}>
+                      {q.deltaHours > 0 ? `+${q.deltaHours}` : q.deltaHours}h
+                    </td>
+                    <td style={{ fontSize: "0.81rem", color: "var(--ink-secondary)" }}>{q.note}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </AppShell>

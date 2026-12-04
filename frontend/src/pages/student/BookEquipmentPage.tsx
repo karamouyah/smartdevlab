@@ -76,7 +76,7 @@ export const BookEquipmentPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="panel" style={{ position: "sticky", top: 76 }}>
+        <div className="panel summary-sticky">
           <div className="panel-header">
             <h3>Loan Summary</h3>
           </div>

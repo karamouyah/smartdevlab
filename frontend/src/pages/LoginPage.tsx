@@ -105,6 +105,12 @@ export const LoginPage: React.FC = () => {
       {/* Right Authentication Form */}
       <section className="login-panel">
         <div className="login-card">
+          <div className="mobile-login-brand">
+            <SmartDevLabLogo size={30} subtitle="CS Hardware Lab" lightText={false} />
+            <Link to="/locker" className="btn btn-outline" style={{ padding: "5px 9px", fontSize: "0.75rem" }}>
+              Locker Kiosk
+            </Link>
+          </div>
           <div style={{ marginBottom: 18 }}>
             <h2 style={{ margin: "0 0 4px 0", fontSize: "1.25rem", fontWeight: 700, letterSpacing: "-0.02em" }}>
               {isRegister ? "Register student account" : "Sign in to SmartDevLab"}

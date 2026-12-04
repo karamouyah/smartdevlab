@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { NavLink } from "react-router-dom";
+import { NavLink, useLocation } from "react-router-dom";
 import {
   Activity,
   Box,
@@ -8,9 +8,11 @@ import {
   LayoutDashboard,
   Lock,
   LogOut,
+  Menu,
   QrCode,
   ShieldAlert,
   Terminal,
+  X,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { SmartDevLabLogo } from "./SmartDevLabLogo";
@@ -24,7 +26,13 @@ interface AppShellProps {
 
 export const AppShell: React.FC<AppShellProps> = ({ title, subtitle, children }) => {
   const { user, logout } = useAuth();
+  const { pathname } = useLocation();
   const [guideOpen, setGuideOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [pathname]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -50,9 +58,19 @@ export const AppShell: React.FC<AppShellProps> = ({ title, subtitle, children })
 
   return (
     <div className="app-shell">
-      <aside className="sidebar">
+      {menuOpen && <div className="sidebar-backdrop" onClick={() => setMenuOpen(false)} />}
+
+      <aside className={`sidebar ${menuOpen ? "open" : ""}`}>
         <div className="sidebar-brand">
           <SmartDevLabLogo size={32} subtitle="CS Hardware Lab" lightText />
+          <button
+            type="button"
+            className="sidebar-close-btn"
+            aria-label="Close navigation"
+            onClick={() => setMenuOpen(false)}
+          >
+            <X size={18} />
+          </button>
         </div>
 
         <nav className="sidebar-nav">
@@ -118,26 +136,37 @@ export const AppShell: React.FC<AppShellProps> = ({ title, subtitle, children })
 
       <div className="main-area">
         <header className="main-header">
-          <div>
-            <h1>{title}</h1>
-            {subtitle && <div className="header-subtitle">{subtitle}</div>}
+          <div className="header-left">
+            <button
+              type="button"
+              className="mobile-menu-btn"
+              aria-label="Open navigation menu"
+              onClick={() => setMenuOpen(true)}
+            >
+              <Menu size={18} />
+            </button>
+            <div style={{ minWidth: 0 }}>
+              <h1>{title}</h1>
+              {subtitle && <div className="header-subtitle">{subtitle}</div>}
+            </div>
           </div>
+
           <div className="header-pills">
             {user?.role === "STUDENT" && (
               <>
                 <span className="quota-pill">
-                  <Clock size={14} /> {user.hourQuota.toFixed(2)} h remaining
+                  <Clock size={14} /> {user.hourQuota.toFixed(2)}h
                 </span>
                 {user.blocked && (
                   <span className="status-tag tag-bad">
-                    <ShieldAlert size={13} /> Account Blocked
+                    <ShieldAlert size={13} /> Blocked
                   </span>
                 )}
               </>
             )}
             {user?.role === "TECHNICIAN" && (
               <span className="status-tag tag-ok">
-                <span className="dot dot-green" /> Supervision Active
+                <span className="dot dot-green" /> Tech
               </span>
             )}
             <button type="button" className="support-trigger" onClick={() => setGuideOpen(true)}>
