@@ -38,7 +38,7 @@ export const LockerKioskPage: React.FC = () => {
   const runAction = async (action: "scan" | "close" | "return") => {
     const token = qrToken.trim();
     if (!token) {
-      setError("Enter or select a QR token first.");
+      setError("First select a locker bay below or type a QR code.");
       return;
     }
     setError(null);
@@ -46,13 +46,13 @@ export const LockerKioskPage: React.FC = () => {
     try {
       if (action === "scan") {
         const res = await api.lockerScanQr(token);
-        setMessage(`Door #${res.reservation.resource.lockerDoorId} unlocked. Retrieve ${res.reservation.resource.name} and close door.`);
+        setMessage(`Door #${res.reservation.resource.lockerDoorId} is now OPEN! Take ${res.reservation.resource.name} and press "Close Door".`);
       } else if (action === "close") {
         const res = await api.lockerCloseDoor(token);
-        setMessage(`Door locked. Loan countdown started (due ${new Date(res.dueAt).toLocaleString()}).`);
+        setMessage(`Door locked! Your loan timer is running — please return before ${new Date(res.dueAt).toLocaleString()}.`);
       } else {
         const res = await api.lockerReturn(token);
-        setMessage(`Return confirmed for ${res.reservation.resource.name}. Equipment restored to AVAILABLE.`);
+        setMessage(`Thank you! ${res.reservation.resource.name} has been returned cleanly.`);
       }
       await loadLoans();
     } catch (err) {
@@ -64,7 +64,11 @@ export const LockerKioskPage: React.FC = () => {
     setError(null);
     try {
       const res = await api.lockerCheckOverdue();
-      setMessage(`Overdue scan finished: ${res.penalizedLoans} loan(s) penalized.`);
+      setMessage(
+        res.penalizedLoans > 0
+          ? `Found ${res.penalizedLoans} overdue loan(s): student account blocked and penalty hours deducted.`
+          : "All active loans are currently within their return deadline."
+      );
       await loadLoans();
     } catch (err) {
       setError((err as Error).message);
@@ -73,27 +77,27 @@ export const LockerKioskPage: React.FC = () => {
 
   return (
     <AppShell
-      title="Smart Locker Terminal"
-      subtitle="Cabinet touchscreen for QR checkout, door lock verification, and equipment return"
+      title="Smart Locker Kiosk"
+      subtitle="Touchscreen terminal to unlock locker doors with your QR code and confirm returns"
     >
       <div className="kiosk-header">
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
           <div>
-            <div style={{ fontSize: "1rem", fontWeight: 600 }}>Cabinet #1 &bull; Doors #101&ndash;#202</div>
+            <div style={{ fontSize: "1.02rem", fontWeight: 600 }}>Smart Locker Cabinet #1</div>
             <div style={{ fontSize: "0.8rem", color: "#a1a1aa" }}>
-              Scan phone QR pass to unlock bay &bull; Validate return on screen when placing hardware back
+              Pick a bay below or scan your QR pass &bull; Follow the highlighted step
             </div>
           </div>
           <button className="btn btn-warn" onClick={checkOverdue}>
-            <AlertTriangle size={14} /> Run Overdue Check
+            <AlertTriangle size={14} /> Check Late Returns
           </button>
         </div>
 
         <div className="stepper">
-          <div className={`step-pill ${activeStep === 1 ? "active" : ""}`}><strong>1. Scan QR</strong><br />Verify token</div>
-          <div className={`step-pill ${activeStep === 2 ? "active" : ""}`}><strong>2. Door Open</strong><br />Retrieve kit</div>
-          <div className={`step-pill ${activeStep === 3 ? "active" : ""}`}><strong>3. Countdown</strong><br />Door locked</div>
-          <div className={`step-pill ${activeStep === 4 ? "active" : ""}`}><strong>4. Returned</strong><br />Loan closed</div>
+          <div className={`step-pill ${activeStep === 1 ? "active" : ""}`}><strong>1. Scan QR</strong><br />Unlock locker door</div>
+          <div className={`step-pill ${activeStep === 2 ? "active" : ""}`}><strong>2. Take Kit</strong><br />Close locker door</div>
+          <div className={`step-pill ${activeStep === 3 ? "active" : ""}`}><strong>3. In Use</strong><br />Countdown active</div>
+          <div className={`step-pill ${activeStep === 4 ? "active" : ""}`}><strong>4. Returned</strong><br />All done!</div>
         </div>
       </div>
 
@@ -103,36 +107,51 @@ export const LockerKioskPage: React.FC = () => {
       <div className="panel">
         <div className="panel-header">
           <h3>
-            <QrCode size={15} style={{ verticalAlign: "text-bottom" }} /> QR Scanner
-            <InfoHint text="Step 1 unlocks the bay, Step 2 closes the door and starts the loan timer, Step 3 validates equipment return." />
+            <QrCode size={15} style={{ verticalAlign: "text-bottom" }} /> Locker Controls
+            <InfoHint text="Click any locker bay card below to fill its QR code automatically, then press the active step button." />
           </h3>
+          {selectedLoan && (
+            <span className="status-tag tag-info">
+              Selected: {selectedLoan.reservation.resource.name} (Door #{selectedLoan.reservation.resource.lockerDoorId})
+            </span>
+          )}
         </div>
-        <label className="label">QR Token</label>
+
+        <label className="label">Your Reservation QR Code</label>
         <input
           className="mono"
-          placeholder="SDL-QR-XXXXXXXX"
+          placeholder="Click 'Select This Bay' below or enter SDL-QR-..."
           value={qrToken}
           onChange={(e) => setQrToken(e.target.value)}
         />
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <button className="btn btn-primary" onClick={() => runAction("scan")}>
-            <Unlock size={14} /> 1. Scan QR &amp; Unlock
+          <button
+            className={`btn ${activeStep === 1 ? "btn-primary" : "btn-outline"}`}
+            onClick={() => runAction("scan")}
+          >
+            <Unlock size={14} /> 1. Scan QR &amp; Unlock Door
           </button>
-          <button className="btn btn-outline" onClick={() => runAction("close")}>
-            <DoorClosed size={14} /> 2. Close Door
+          <button
+            className={`btn ${activeStep === 2 ? "btn-primary" : "btn-outline"}`}
+            onClick={() => runAction("close")}
+          >
+            <DoorClosed size={14} /> 2. Close Door &amp; Start Loan
           </button>
-          <button className="btn btn-accent" onClick={() => runAction("return")}>
-            <CheckCircle2 size={14} /> 3. Validate Return
+          <button
+            className={`btn ${activeStep === 3 ? "btn-accent" : "btn-outline"}`}
+            onClick={() => runAction("return")}
+          >
+            <CheckCircle2 size={14} /> 3. Place Kit Back &amp; Validate Return
           </button>
         </div>
       </div>
 
       <div className="panel">
         <div className="panel-header">
-          <h3>Locker Compartments</h3>
+          <h3>Tap a Locker Bay to Select</h3>
         </div>
         {loans.length === 0 ? (
-          <p style={{ color: "var(--muted)", margin: 0 }}>No equipment reservations yet.</p>
+          <p style={{ color: "var(--muted)", margin: 0 }}>No locker reservations yet. Borrow a VR or sensor kit from a student account first.</p>
         ) : (
           <div className="bay-grid">
             {loans.map((l) => {
@@ -150,15 +169,19 @@ export const LockerKioskPage: React.FC = () => {
                     {l.returnedAt ? (
                       <span className="status-tag tag-ok">Returned</span>
                     ) : l.checkoutAt ? (
-                      <span className="status-tag tag-info">In Loan</span>
+                      <span className="status-tag tag-info">Checked Out</span>
                     ) : l.doorUnlocked ? (
-                      <span className="status-tag tag-warn">Unlocked</span>
+                      <span className="status-tag tag-warn">Door Open</span>
                     ) : (
-                      <span className="status-tag tag-warn">Ready</span>
+                      <span className="status-tag tag-warn">Ready for Pickup</span>
                     )}
                   </div>
-                  <button className="btn btn-outline" style={{ width: "100%", justifyContent: "center" }} onClick={() => setQrToken(l.qrToken)}>
-                    Select QR
+                  <button
+                    className={`btn ${isSelected ? "btn-primary" : "btn-outline"}`}
+                    style={{ width: "100%", justifyContent: "center" }}
+                    onClick={() => setQrToken(l.qrToken)}
+                  >
+                    {isSelected ? "Selected" : "Select This Bay"}
                   </button>
                 </div>
               );
