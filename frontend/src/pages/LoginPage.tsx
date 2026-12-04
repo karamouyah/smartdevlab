@@ -1,6 +1,8 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Activity, Cpu, Lock, QrCode, ShieldCheck, UserPlus } from "lucide-react";
+import { ArrowRight, HelpCircle, Lock, UserPlus } from "lucide-react";
+import { SmartDevLabLogo } from "../components/SmartDevLabLogo";
+import { SupportDrawer } from "../components/SupportDrawer";
 import { useAuth } from "../context/AuthContext";
 
 export const LoginPage: React.FC = () => {
@@ -12,6 +14,7 @@ export const LoginPage: React.FC = () => {
   const [password, setPassword] = useState("student123");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [guideOpen, setGuideOpen] = useState(false);
 
   const performLogin = async (targetEmail: string, targetPassword: string) => {
     setError(null);
@@ -46,67 +49,70 @@ export const LoginPage: React.FC = () => {
 
   return (
     <div className="login-shell">
-      {/* Left Branded Laboratory Hero */}
+      {/* Left Hardware Topology Blueprint */}
       <section className="login-hero">
         <div>
-          <span className="hero-badge">
-            <Cpu size={15} /> Computer Science Hardware Sharing Platform
-          </span>
-          <h1 className="hero-title">SmartDevLab Cloud &amp; Physical Lab Access</h1>
+          <SmartDevLabLogo size={38} subtitle="Computer Science Department" lightText />
+
+          <div className="hero-tag">
+            <span className="dot dot-green" /> Laboratory Control Plane
+          </div>
+          <h1 className="hero-title">Shared Compute Nodes &amp; Smart Locker Inventory</h1>
           <p className="hero-desc">
-            Reserve GPU compute nodes and IoT testbeds with automated container deployment, live thermal monitoring, and QR-secured smart locker equipment loans.
+            Book GPU servers and Jetson testbeds with automated container orchestration, thermal protection, and QR-verified physical equipment lending.
           </p>
 
-          <div className="hero-features">
-            <div className="hero-feature">
-              <Activity size={20} color="#2dd4bf" style={{ flexShrink: 0, marginTop: 2 }} />
-              <div>
-                <strong>Automated Orchestration &amp; Telemetry</strong>
-                <div style={{ fontSize: "0.84rem", color: "#94a3b8" }}>
-                  Auto-provisioned PyTorch, ROS, and Embedded Linux containers with 5-minute thermal fault protection.
-                </div>
-              </div>
+          <div className="topology-box">
+            <div className="topology-header">
+              <span>Live Lab Topology</span>
+              <span className="mono">CLUSTER-CS-01</span>
             </div>
-            <div className="hero-feature">
-              <QrCode size={20} color="#60a5fa" style={{ flexShrink: 0, marginTop: 2 }} />
-              <div>
-                <strong>Smart Locker Hardware Lending</strong>
-                <div style={{ fontSize: "0.84rem", color: "#94a3b8" }}>
-                  Instant QR unlock for VR headsets and IoT sensor kits with automated loan countdowns.
-                </div>
-              </div>
+            <div className="topology-row">
+              <span><span className="dot dot-green" /> &nbsp;<strong>GPU-Node-A100-01</strong></span>
+              <span className="mono" style={{ color: "#a1a1aa" }}>2x A100 80GB • PyTorch 2.4</span>
             </div>
-            <div className="hero-feature">
-              <ShieldCheck size={20} color="#34d399" style={{ flexShrink: 0, marginTop: 2 }} />
-              <div>
-                <strong>Supervision &amp; Hour Quota Governance</strong>
-                <div style={{ fontSize: "0.84rem", color: "#94a3b8" }}>
-                  Real-time server health monitoring, maintenance isolation, and project quota management.
-                </div>
-              </div>
+            <div className="topology-row">
+              <span><span className="dot dot-amber" /> &nbsp;<strong>IoT-Cluster-Jetson-01</strong></span>
+              <span className="mono" style={{ color: "#a1a1aa" }}>4x Orin Nano • ROS 2 Jazzy</span>
+            </div>
+            <div className="topology-row">
+              <span><span className="dot dot-red" /> &nbsp;<strong>GPU-Node-RTX4090-03</strong></span>
+              <span className="mono" style={{ color: "#fca5a5" }}>MAINTENANCE</span>
+            </div>
+            <div className="topology-row">
+              <span><span className="dot dot-green" /> &nbsp;<strong>Smart Locker Cabinet #1</strong></span>
+              <span className="mono" style={{ color: "#a1a1aa" }}>Doors #101–#202 • QR Active</span>
             </div>
           </div>
         </div>
 
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: "0.82rem", color: "#94a3b8", paddingTop: 24 }}>
-          <span>CS Department &bull; SmartDevLab v1.0</span>
-          <Link to="/locker" style={{ color: "#5eead4", textDecoration: "none", fontWeight: 600 }}>
-            Open Smart Locker Kiosk &rarr;
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: "0.78rem", color: "#71717a", paddingTop: 24, borderTop: "1px solid #18181b" }}>
+          <button
+            type="button"
+            onClick={() => setGuideOpen(true)}
+            style={{ background: "transparent", border: "none", color: "#a1a1aa", cursor: "pointer", padding: 0, display: "inline-flex", alignItems: "center", gap: 5, fontFamily: "inherit", fontSize: "0.78rem" }}
+          >
+            <HelpCircle size={14} /> Platform Guide
+          </button>
+          <Link to="/locker" style={{ color: "#10b981", textDecoration: "none", fontWeight: 600, display: "inline-flex", alignItems: "center", gap: 4 }}>
+            Smart Locker Kiosk <ArrowRight size={14} />
           </Link>
         </div>
       </section>
 
-      {/* Right Authentication Panel */}
+      <SupportDrawer open={guideOpen} onClose={() => setGuideOpen(false)} />
+
+      {/* Right Authentication Form */}
       <section className="login-panel">
         <div className="login-card">
-          <div style={{ marginBottom: 20 }}>
-            <h2 style={{ margin: "0 0 4px 0", fontSize: "1.4rem" }}>
-              {isRegister ? "Create Student Account" : "Welcome Back"}
+          <div style={{ marginBottom: 18 }}>
+            <h2 style={{ margin: "0 0 4px 0", fontSize: "1.25rem", fontWeight: 700, letterSpacing: "-0.02em" }}>
+              {isRegister ? "Register student account" : "Sign in to SmartDevLab"}
             </h2>
-            <p style={{ margin: 0, color: "var(--muted)", fontSize: "0.88rem" }}>
+            <p style={{ margin: 0, color: "var(--muted)", fontSize: "0.84rem" }}>
               {isRegister
-                ? "Register with your university email to receive a 20h starter quota."
-                : "Sign in to access your compute console or technician supervision panel."}
+                ? "Includes a 20h semester quota for GPU and IoT reservations."
+                : "Use your university credentials or select a demo role below."}
             </p>
           </div>
 
@@ -117,7 +123,7 @@ export const LoginPage: React.FC = () => {
               <>
                 <label className="label">Full Name</label>
                 <input
-                  placeholder="e.g., Lina Mansouri"
+                  placeholder="Lina Mansouri"
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   required
@@ -125,7 +131,7 @@ export const LoginPage: React.FC = () => {
               </>
             )}
 
-            <label className="label">University Email</label>
+            <label className="label">Email</label>
             <input
               type="email"
               placeholder="name@smartdevlab.edu"
@@ -147,70 +153,64 @@ export const LoginPage: React.FC = () => {
               className="btn btn-primary"
               type="submit"
               disabled={submitting}
-              style={{ width: "100%", justifyContent: "center", padding: "11px 16px", fontSize: "0.95rem" }}
+              style={{ width: "100%", justifyContent: "center", padding: "9px 14px" }}
             >
-              {isRegister ? <UserPlus size={17} /> : <Lock size={17} />}
-              {submitting ? "Authenticating..." : isRegister ? "Create Account & Sign In" : "Sign In"}
+              {isRegister ? <UserPlus size={15} /> : <Lock size={15} />}
+              {submitting ? "Signing in..." : isRegister ? "Create account" : "Sign in"}
             </button>
           </form>
 
-          <div style={{ marginTop: 14, textAlign: "center" }}>
-            <button
-              type="button"
-              className="btn btn-outline"
-              style={{ width: "100%", justifyContent: "center" }}
-              onClick={() => {
-                setError(null);
-                setIsRegister(!isRegister);
-              }}
-            >
-              {isRegister ? "Already have an account? Sign In" : "New student? Register an account"}
-            </button>
-          </div>
+          <button
+            type="button"
+            className="btn btn-outline"
+            style={{ width: "100%", justifyContent: "center", marginTop: 10 }}
+            onClick={() => {
+              setError(null);
+              setIsRegister(!isRegister);
+            }}
+          >
+            {isRegister ? "Back to sign in" : "Create a student account"}
+          </button>
 
           {!isRegister && (
-            <div style={{ marginTop: 22, paddingTop: 16, borderTop: "1px solid var(--border)" }}>
-              <span className="label" style={{ marginBottom: 8 }}>One-Click Demo Role Sign-In</span>
-              <div style={{ display: "grid", gap: 8 }}>
+            <div style={{ marginTop: 20 }}>
+              <span className="label">Demo Accounts (Click to sign in)</span>
+              <div className="demo-table">
                 <button
                   type="button"
-                  className="btn btn-outline"
-                  style={{ justifyContent: "space-between" }}
+                  className="demo-row"
                   disabled={submitting}
                   onClick={() => performLogin("student@smartdevlab.edu", "student123")}
                 >
-                  <span><strong>Student</strong> &mdash; Amine Benali</span>
-                  <span className="badge badge-info">22h Quota</span>
+                  <span><strong>Amine Benali</strong> <span style={{ color: "var(--muted)" }}>&bull; Student</span></span>
+                  <span className="mono" style={{ color: "var(--muted)" }}>22.0h</span>
                 </button>
                 <button
                   type="button"
-                  className="btn btn-outline"
-                  style={{ justifyContent: "space-between" }}
+                  className="demo-row"
                   disabled={submitting}
                   onClick={() => performLogin("pfe@smartdevlab.edu", "student123")}
                 >
-                  <span><strong>Final-Year Student</strong> &mdash; Sara Idrissi</span>
-                  <span className="badge badge-ok">38h Quota</span>
+                  <span><strong>Sara Idrissi</strong> <span style={{ color: "var(--muted)" }}>&bull; Final-Year</span></span>
+                  <span className="mono" style={{ color: "var(--muted)" }}>38.0h</span>
                 </button>
                 <button
                   type="button"
-                  className="btn btn-outline"
-                  style={{ justifyContent: "space-between" }}
+                  className="demo-row"
                   disabled={submitting}
                   onClick={() => performLogin("nadia@smartdevlab.edu", "student123")}
                 >
-                  <span><strong>Blocked Student</strong> &mdash; Nadia Tazi</span>
-                  <span className="badge badge-bad">Overdue</span>
+                  <span><strong>Nadia Tazi</strong> <span style={{ color: "var(--muted)" }}>&bull; Blocked</span></span>
+                  <span className="status-tag tag-bad">Overdue</span>
                 </button>
                 <button
                   type="button"
-                  className="btn btn-outline"
-                  style={{ justifyContent: "space-between" }}
+                  className="demo-row"
                   disabled={submitting}
                   onClick={() => performLogin("admin@smartdevlab.edu", "admin123")}
                 >
-                  <span><strong>Technician / Admin</strong> &mdash; Karim</span>
-                  <span className="badge badge-warn">Supervision</span>
+                  <span><strong>Karim Technician</strong> <span style={{ color: "var(--muted)" }}>&bull; Admin</span></span>
+                  <span className="status-tag tag-ok">Tech</span>
                 </button>
               </div>
             </div>

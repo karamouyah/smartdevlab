@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Cpu, Layers, Terminal } from "lucide-react";
 import { api } from "../../api";
 import { AppShell } from "../../components/AppShell";
+import { InfoHint } from "../../components/InfoHint";
 import { useAuth } from "../../context/AuthContext";
 import type { Resource, SoftwareImage } from "../../types";
 
@@ -42,94 +42,118 @@ export const BookComputePage: React.FC = () => {
     }
   };
 
+  const selectedNode = nodes.find((n) => n.id === resourceId);
+  const selectedImage = images.find((i) => i.id === imageId);
   const remainingAfter = (user?.hourQuota ?? 0) - durationHours;
 
   return (
     <AppShell
       title="Reserve Compute Node"
-      subtitle="Select a GPU server or IoT cluster, choose a pre-configured environment image, and freeze quota hours"
+      subtitle="Configure hardware node, pre-built OS image, and reservation time window"
     >
       {error && <div className="alert alert-error">{error}</div>}
 
-      <form onSubmit={handleSubmit}>
-        <div className="card">
-          <div className="card-header">
-            <h3><Cpu size={17} style={{ verticalAlign: "text-bottom" }} /> 1. Select Hardware Node / Cluster</h3>
+      <form onSubmit={handleSubmit} className="grid-checkout">
+        <div>
+          <div className="panel">
+            <div className="panel-header">
+              <h3>1. Target Hardware Node</h3>
+            </div>
+            <div className="select-list">
+              {nodes.map((n) => {
+                const disabled = n.status === "MAINTENANCE";
+                return (
+                  <button
+                    type="button"
+                    key={n.id}
+                    disabled={disabled}
+                    onClick={() => !disabled && setResourceId(n.id)}
+                    className={`select-row ${resourceId === n.id ? "selected" : ""} ${disabled ? "disabled" : ""}`}
+                  >
+                    <div>
+                      <div style={{ fontWeight: 600 }}>{n.name}</div>
+                      <div style={{ fontSize: "0.79rem", color: "var(--muted)" }}>{n.hardwareType} &bull; {n.specs}</div>
+                    </div>
+                    <span className={`status-tag ${
+                      n.status === "AVAILABLE" ? "tag-ok" :
+                      n.status === "MAINTENANCE" ? "tag-bad" : "tag-warn"
+                    }`}>
+                      <span className={`dot ${n.status === "AVAILABLE" ? "dot-green" : n.status === "MAINTENANCE" ? "dot-red" : "dot-amber"}`} />
+                      {n.status}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
-          <div className="select-grid">
-            {nodes.map((n) => {
-              const disabled = n.status === "MAINTENANCE";
-              return (
+
+          <div className="panel">
+            <div className="panel-header">
+              <h3>2. System Image</h3>
+            </div>
+            <div className="select-list">
+              {images.map((img) => (
                 <button
                   type="button"
-                  key={n.id}
-                  disabled={disabled}
-                  onClick={() => !disabled && setResourceId(n.id)}
-                  className={`select-card ${resourceId === n.id ? "selected" : ""} ${disabled ? "disabled" : ""}`}
+                  key={img.id}
+                  onClick={() => setImageId(img.id)}
+                  className={`select-row ${imageId === img.id ? "selected" : ""}`}
                 >
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
-                    <strong>{n.name}</strong>
-                    <span className={`badge ${
-                      n.status === "AVAILABLE" ? "badge-ok" :
-                      n.status === "MAINTENANCE" ? "badge-bad" : "badge-warn"
-                    }`}>{n.status}</span>
+                  <div>
+                    <div style={{ fontWeight: 600 }}>{img.name} <span style={{ color: "var(--muted)", fontWeight: 400 }}>({img.version})</span></div>
+                    <div style={{ fontSize: "0.79rem", color: "var(--muted)" }}>{img.osBase}</div>
                   </div>
-                  <div style={{ fontSize: "0.8rem", color: "var(--primary)", fontWeight: 600 }}>{n.hardwareType}</div>
-                  <div style={{ fontSize: "0.82rem", color: "var(--muted)", marginTop: 4 }}>{n.specs}</div>
+                  <span className="mono" style={{ color: "var(--muted)" }}>{img.dockerRef}</span>
                 </button>
-              );
-            })}
+              ))}
+            </div>
           </div>
         </div>
 
-        <div className="card">
-          <div className="card-header">
-            <h3><Layers size={17} style={{ verticalAlign: "text-bottom" }} /> 2. Choose Pre-Configured System Image</h3>
-          </div>
-          <div className="select-grid">
-            {images.map((img) => (
-              <button
-                type="button"
-                key={img.id}
-                onClick={() => setImageId(img.id)}
-                className={`select-card ${imageId === img.id ? "selected" : ""}`}
-              >
-                <div style={{ fontWeight: 700 }}>{img.name}</div>
-                <div style={{ fontSize: "0.82rem", color: "var(--muted)", marginTop: 2 }}>
-                  {img.version} &bull; {img.osBase}
-                </div>
-                <div className="mono" style={{ marginTop: 6, color: "var(--primary)" }}>{img.dockerRef}</div>
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="card">
-          <div className="card-header">
-            <h3><Terminal size={17} style={{ verticalAlign: "text-bottom" }} /> 3. Schedule &amp; Quota Freeze</h3>
-          </div>
-          <div className="grid-2">
-            <div>
-              <label className="label">Start Offset (minutes from now; 0 = immediate)</label>
-              <input type="number" min={0} max={1440} value={delayMinutes} onChange={(e) => setDelayMinutes(Number(e.target.value))} />
-            </div>
-            <div>
-              <label className="label">Execution Duration (hours)</label>
-              <input type="number" min={0.5} max={12} step={0.5} value={durationHours} onChange={(e) => setDurationHours(Number(e.target.value))} required />
-            </div>
+        {/* Sticky Checkout Summary Ticket */}
+        <div className="panel" style={{ position: "sticky", top: 76 }}>
+          <div className="panel-header">
+            <h3>Reservation Summary</h3>
           </div>
 
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12, paddingTop: 8 }}>
-            <div style={{ fontSize: "0.9rem" }}>
-              Hours to Freeze: <strong>{durationHours}h</strong> &nbsp;|&nbsp; Balance After Booking:{" "}
-              <strong style={{ color: remainingAfter >= 0 ? "var(--success)" : "var(--danger)" }}>
+          <label className="label">Start Offset (minutes from now)</label>
+          <input type="number" min={0} max={1440} value={delayMinutes} onChange={(e) => setDelayMinutes(Number(e.target.value))} />
+
+          <label className="label">Execution Duration (hours)</label>
+          <input type="number" min={0.5} max={12} step={0.5} value={durationHours} onChange={(e) => setDurationHours(Number(e.target.value))} required />
+
+          <div style={{ borderTop: "1px solid var(--border)", paddingTop: 12, marginTop: 4, fontSize: "0.84rem" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
+              <span style={{ color: "var(--muted)" }}>Node</span>
+              <strong>{selectedNode?.name ?? "—"}</strong>
+            </div>
+            <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
+              <span style={{ color: "var(--muted)" }}>Image</span>
+              <strong>{selectedImage?.name ?? "—"}</strong>
+            </div>
+            <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
+              <span style={{ color: "var(--muted)" }}>
+                Quota to Freeze
+                <InfoHint text="Hours are frozen immediately on confirmation to reserve your slot. Cancelling before slot start refunds them." />
+              </span>
+              <strong className="mono">{durationHours.toFixed(2)}h</strong>
+            </div>
+            <div style={{ display: "flex", justifyContent: "space-between", paddingTop: 8, borderTop: "1px solid var(--border)", marginBottom: 14 }}>
+              <span style={{ color: "var(--muted)" }}>Balance After</span>
+              <strong className="mono" style={{ color: remainingAfter >= 0 ? "var(--success)" : "var(--danger)" }}>
                 {remainingAfter.toFixed(2)}h
               </strong>
             </div>
-            <button className="btn btn-primary" type="submit" disabled={!resourceId || !imageId || remainingAfter < 0}>
-              Confirm Reservation &amp; Freeze Hours
-            </button>
           </div>
+
+          <button
+            className="btn btn-primary"
+            type="submit"
+            style={{ width: "100%", justifyContent: "center", padding: "10px 14px" }}
+            disabled={!resourceId || !imageId || remainingAfter < 0}
+          >
+            Confirm Slot &amp; Freeze Hours
+          </button>
         </div>
       </form>
     </AppShell>

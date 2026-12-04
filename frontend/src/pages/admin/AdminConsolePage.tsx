@@ -1,16 +1,8 @@
 import React, { useEffect, useState } from "react";
-import {
-  Activity,
-  Award,
-  CheckCircle2,
-  Cpu,
-  HardDrive,
-  Layers,
-  ShieldAlert,
-  Wrench,
-} from "lucide-react";
+import { RefreshCw, Wrench } from "lucide-react";
 import { api } from "../../api";
 import { AppShell } from "../../components/AppShell";
+import { InfoHint } from "../../components/InfoHint";
 import type { ResourceHealth, SoftwareImage, User } from "../../types";
 
 export const AdminConsolePage: React.FC = () => {
@@ -53,7 +45,7 @@ export const AdminConsolePage: React.FC = () => {
     setError(null);
     try {
       await api.adminIsolateNode(id, !currentlyMaintenance);
-      setMessage(currentlyMaintenance ? "Node restored to AVAILABLE pool." : "Node isolated for MAINTENANCE.");
+      setMessage(currentlyMaintenance ? "Resource restored to AVAILABLE pool." : "Resource isolated for MAINTENANCE.");
       await loadAll();
     } catch (err) {
       setError((err as Error).message);
@@ -65,7 +57,7 @@ export const AdminConsolePage: React.FC = () => {
     setError(null);
     try {
       const updated = await api.adminGrantBonus(selectedStudentId, bonusHours, bonusNote);
-      setMessage(`Allocated +${bonusHours}h to ${updated.fullName}. New balance: ${updated.hourQuota}h.`);
+      setMessage(`Allocated +${bonusHours}h to ${updated.fullName} (balance: ${updated.hourQuota}h).`);
       await loadAll();
     } catch (err) {
       setError((err as Error).message);
@@ -109,49 +101,39 @@ export const AdminConsolePage: React.FC = () => {
 
   return (
     <AppShell
-      title="Technician Supervision & Admin Console"
-      subtitle="Monitor IT infrastructure health, isolate faulty nodes, manage software images, and reallocate hour quotas"
+      title="Operations & Supervision"
+      subtitle="Infrastructure health, node maintenance isolation, student quota allocation, and image catalog"
     >
       {error && <div className="alert alert-error">{error}</div>}
       {message && <div className="alert alert-success">{message}</div>}
 
-      {/* KPI Cards */}
-      <div className="grid-4" style={{ marginBottom: 18 }}>
-        <div className="kpi-card">
-          <div>
-            <div className="kpi-label">Available Resources</div>
-            <div className="kpi-value">{availCount}</div>
-          </div>
-          <div className="kpi-icon"><CheckCircle2 size={21} /></div>
+      <div className="metrics-strip">
+        <div className="metric-cell">
+          <div className="metric-label">Available Nodes / Kits</div>
+          <div className="metric-value">{availCount}</div>
         </div>
-        <div className="kpi-card">
-          <div>
-            <div className="kpi-label">Active / In Use</div>
-            <div className="kpi-value">{inUseCount}</div>
-          </div>
-          <div className="kpi-icon" style={{ background: "#eff6ff", color: "var(--accent)" }}><Activity size={21} /></div>
+        <div className="metric-cell">
+          <div className="metric-label">Active / In Use</div>
+          <div className="metric-value">{inUseCount}</div>
         </div>
-        <div className="kpi-card">
-          <div>
-            <div className="kpi-label">In Maintenance</div>
-            <div className="kpi-value">{maintCount}</div>
-          </div>
-          <div className="kpi-icon" style={{ background: "var(--warn-bg)", color: "var(--warn)" }}><Wrench size={21} /></div>
+        <div className="metric-cell">
+          <div className="metric-label">Maintenance</div>
+          <div className="metric-value">{maintCount}</div>
         </div>
-        <div className="kpi-card">
-          <div>
-            <div className="kpi-label">Blocked Students</div>
-            <div className="kpi-value">{blockedCount}</div>
+        <div className="metric-cell">
+          <div className="metric-label">Blocked Accounts</div>
+          <div className="metric-value" style={{ color: blockedCount > 0 ? "var(--danger)" : "var(--ink)" }}>
+            {blockedCount}
           </div>
-          <div className="kpi-icon" style={{ background: "var(--danger-bg)", color: "var(--danger)" }}><ShieldAlert size={21} /></div>
         </div>
       </div>
 
-      {/* Infrastructure Health Table */}
-      <div className="card">
-        <div className="card-header">
-          <h3><Cpu size={17} style={{ verticalAlign: "text-bottom" }} /> Infrastructure Health &amp; Node Isolation</h3>
-          <button className="btn btn-outline" onClick={loadAll}>Refresh Telemetry</button>
+      <div className="panel">
+        <div className="panel-header">
+          <h3>Infrastructure Health &amp; Node Isolation</h3>
+          <button className="btn btn-outline" onClick={loadAll}>
+            <RefreshCw size={13} /> Refresh
+          </button>
         </div>
         <table>
           <thead>
@@ -159,8 +141,8 @@ export const AdminConsolePage: React.FC = () => {
               <th>Resource</th>
               <th>Type &amp; Specs</th>
               <th>Status</th>
-              <th>Live CPU / Temp Telemetry</th>
-              <th>Maintenance Control</th>
+              <th>Telemetry (CPU / Temp)</th>
+              <th>Control <InfoHint text="Isolating a faulty node sets it to MAINTENANCE and rejects new reservations until restored." /></th>
             </tr>
           </thead>
           <tbody>
@@ -169,27 +151,28 @@ export const AdminConsolePage: React.FC = () => {
                 <td>
                   <strong>{resource.name}</strong>
                   {resource.lockerDoorId && (
-                    <div style={{ fontSize: "0.78rem", color: "var(--muted)" }}>Locker #{resource.lockerDoorId}</div>
+                    <div className="mono" style={{ color: "var(--muted)" }}>Door #{resource.lockerDoorId}</div>
                   )}
                 </td>
                 <td>
-                  <span className="badge badge-info">{resource.category}</span>{" "}
-                  <span style={{ fontSize: "0.84rem" }}>{resource.specs}</span>
+                  <span className="status-tag tag-neutral">{resource.category}</span>{" "}
+                  <span style={{ fontSize: "0.82rem", color: "var(--ink-secondary)" }}>{resource.specs}</span>
                 </td>
                 <td>
-                  <span className={`badge ${
-                    resource.status === "AVAILABLE" ? "badge-ok" :
-                    resource.status === "MAINTENANCE" ? "badge-bad" : "badge-warn"
+                  <span className={`status-tag ${
+                    resource.status === "AVAILABLE" ? "tag-ok" :
+                    resource.status === "MAINTENANCE" ? "tag-bad" : "tag-warn"
                   }`}>
+                    <span className={`dot ${resource.status === "AVAILABLE" ? "dot-green" : resource.status === "MAINTENANCE" ? "dot-red" : "dot-amber"}`} />
                     {resource.status}
                   </span>
                 </td>
-                <td style={{ minWidth: 200 }}>
+                <td style={{ minWidth: 190 }}>
                   {latestTelemetry ? (
                     <div>
                       <div className="mono" style={{ display: "flex", justifyContent: "space-between" }}>
-                        <span>CPU {latestTelemetry.cpuPct}%</span>
-                        <span style={{ color: latestTelemetry.tempC >= 85 ? "var(--danger)" : "var(--ink)", fontWeight: 700 }}>
+                        <span>{latestTelemetry.cpuPct}% CPU</span>
+                        <span style={{ color: latestTelemetry.tempC >= 85 ? "var(--danger)" : "var(--ink)", fontWeight: 600 }}>
                           {latestTelemetry.tempC}°C
                         </span>
                       </div>
@@ -198,13 +181,13 @@ export const AdminConsolePage: React.FC = () => {
                           className="meter-fill"
                           style={{
                             width: `${Math.min(100, latestTelemetry.cpuPct)}%`,
-                            background: latestTelemetry.tempC >= 85 ? "var(--danger)" : "var(--primary)",
+                            background: latestTelemetry.tempC >= 85 ? "var(--danger)" : "#10b981",
                           }}
                         />
                       </div>
                     </div>
                   ) : (
-                    <span style={{ color: "var(--muted)", fontSize: "0.82rem" }}>No active telemetry</span>
+                    <span style={{ color: "var(--muted)", fontSize: "0.8rem" }}>—</span>
                   )}
                 </td>
                 <td>
@@ -212,8 +195,8 @@ export const AdminConsolePage: React.FC = () => {
                     className={`btn ${resource.status === "MAINTENANCE" ? "btn-primary" : "btn-danger"}`}
                     onClick={() => toggleIsolation(resource.id, resource.status === "MAINTENANCE")}
                   >
-                    <Wrench size={14} />
-                    {resource.status === "MAINTENANCE" ? "Restore Node" : "Isolate Node"}
+                    <Wrench size={13} />
+                    {resource.status === "MAINTENANCE" ? "Restore" : "Isolate"}
                   </button>
                 </td>
               </tr>
@@ -222,14 +205,13 @@ export const AdminConsolePage: React.FC = () => {
         </table>
       </div>
 
-      {/* Quota Allocation + Image Catalog */}
       <div className="grid-2">
-        <div className="card">
-          <div className="card-header">
-            <h3><Award size={17} style={{ verticalAlign: "text-bottom" }} /> Student Quotas &amp; Bonus Hours</h3>
+        <div className="panel">
+          <div className="panel-header">
+            <h3>Student Hour Quotas</h3>
           </div>
           <form onSubmit={handleGrantBonus}>
-            <label className="label">Select Student</label>
+            <label className="label">Student Account</label>
             <select value={selectedStudentId} onChange={(e) => setSelectedStudentId(e.target.value)}>
               {students.map((s) => (
                 <option key={s.id} value={s.id}>
@@ -239,23 +221,23 @@ export const AdminConsolePage: React.FC = () => {
             </select>
             <div className="grid-2">
               <div>
-                <label className="label">Additional Hours</label>
+                <label className="label">Bonus Hours</label>
                 <input type="number" min={1} max={200} value={bonusHours} onChange={(e) => setBonusHours(Number(e.target.value))} required />
               </div>
               <div>
-                <label className="label">Justification</label>
+                <label className="label">Note</label>
                 <input value={bonusNote} onChange={(e) => setBonusNote(e.target.value)} />
               </div>
             </div>
-            <button className="btn btn-primary" type="submit">Allocate Bonus Hours</button>
+            <button className="btn btn-primary" type="submit">Allocate Hours</button>
           </form>
 
-          <table style={{ marginTop: 16 }}>
+          <table style={{ marginTop: 14 }}>
             <thead>
               <tr>
                 <th>Student</th>
                 <th>Balance</th>
-                <th>Status</th>
+                <th>State</th>
               </tr>
             </thead>
             <tbody>
@@ -263,11 +245,11 @@ export const AdminConsolePage: React.FC = () => {
                 <tr key={s.id}>
                   <td>
                     <strong>{s.fullName}</strong>
-                    <div style={{ fontSize: "0.78rem", color: "var(--muted)" }}>{s.email}</div>
+                    <div className="mono" style={{ color: "var(--muted)" }}>{s.email}</div>
                   </td>
-                  <td style={{ fontWeight: 700 }}>{s.hourQuota.toFixed(1)}h</td>
+                  <td className="mono" style={{ fontWeight: 600 }}>{s.hourQuota.toFixed(1)}h</td>
                   <td>
-                    <span className={`badge ${s.blocked ? "badge-bad" : "badge-ok"}`}>
+                    <span className={`status-tag ${s.blocked ? "tag-bad" : "tag-ok"}`}>
                       {s.blocked ? "Blocked" : "Active"}
                     </span>
                   </td>
@@ -277,15 +259,15 @@ export const AdminConsolePage: React.FC = () => {
           </table>
         </div>
 
-        <div className="card">
-          <div className="card-header">
-            <h3><Layers size={17} style={{ verticalAlign: "text-bottom" }} /> Software Image Catalog</h3>
+        <div className="panel">
+          <div className="panel-header">
+            <h3>Software Image Catalog</h3>
           </div>
           <form onSubmit={handleCreateImage}>
             <div className="grid-2">
               <div>
-                <label className="label">Image Name</label>
-                <input placeholder="TensorFlow AI Studio" value={imgName} onChange={(e) => setImgName(e.target.value)} required />
+                <label className="label">Name</label>
+                <input placeholder="TensorFlow Studio" value={imgName} onChange={(e) => setImgName(e.target.value)} required />
               </div>
               <div>
                 <label className="label">Version</label>
@@ -302,15 +284,15 @@ export const AdminConsolePage: React.FC = () => {
                 <input placeholder="smartdevlab/tf:2.18" value={imgDocker} onChange={(e) => setImgDocker(e.target.value)} required />
               </div>
             </div>
-            <button className="btn btn-primary" type="submit"><HardDrive size={15} /> Add Image to Catalog</button>
+            <button className="btn btn-primary" type="submit">Add Image</button>
           </form>
 
-          <table style={{ marginTop: 16 }}>
+          <table style={{ marginTop: 14 }}>
             <thead>
               <tr>
                 <th>Image</th>
                 <th>Status</th>
-                <th>Action</th>
+                <th>Toggle</th>
               </tr>
             </thead>
             <tbody>
@@ -321,7 +303,7 @@ export const AdminConsolePage: React.FC = () => {
                     <div className="mono" style={{ color: "var(--muted)" }}>{img.dockerRef}</div>
                   </td>
                   <td>
-                    <span className={`badge ${img.active ? "badge-ok" : "badge-bad"}`}>
+                    <span className={`status-tag ${img.active ? "tag-ok" : "tag-bad"}`}>
                       {img.active ? "Active" : "Disabled"}
                     </span>
                   </td>
