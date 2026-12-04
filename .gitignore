@@ -1,0 +1,17 @@
+# Backend build artifacts
+backend/target/
+*.jar
+*.war
+*.log
+
+# Frontend dependencies & build
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# IDE & OS files
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db

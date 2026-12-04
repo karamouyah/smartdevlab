@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: smartdevlab-postgres
+    environment:
+      POSTGRES_DB: smartdevlab
+      POSTGRES_USER: smartdevlab
+      POSTGRES_PASSWORD: smartdevlab_dev_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - smartdevlab_pgdata:/var/lib/postgresql/data
+      - ./schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+
+volumes:
+  smartdevlab_pgdata:

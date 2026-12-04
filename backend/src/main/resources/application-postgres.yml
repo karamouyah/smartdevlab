@@ -1,0 +1,6 @@
+spring:
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/smartdevlab}
+    driver-class-name: org.postgresql.Driver
+    username: ${SPRING_DATASOURCE_USERNAME:smartdevlab}
+    password: ${SPRING_DATASOURCE_PASSWORD:smartdevlab_dev_password}

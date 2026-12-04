@@ -1,0 +1,25 @@
+spring:
+  application:
+    name: SmartDevLab
+  profiles:
+    default: dev
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        format_sql: false
+
+server:
+  port: 8085
+
+smartdevlab:
+  jwt:
+    secret: ${JWT_SECRET:SmartDevLabSuperSecretKeyForJwtSigningAtLeast32BytesLong2026!}
+    expiration-seconds: 86400
+  monitoring:
+    overheat-threshold-c: 85.0
+    overheat-duration-seconds: 300
+  locker:
+    overdue-penalty-hours: 5.0
