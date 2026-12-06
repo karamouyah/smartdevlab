@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { checkPassword, hashPassword, signJwt, verifyJwt } from "../_lib/auth";
+import { checkPassword, hashPassword, signJwt, verifyJwt } from "./_lib/auth.js";
 import {
   isNeonConfigured,
   loadStore,
@@ -10,7 +10,7 @@ import {
   type ReservationEntity,
   type SessionEntity,
   type UserEntity,
-} from "../_lib/store";
+} from "./_lib/store.js";
 
 function round2(v: number): number {
   return Math.round(v * 100) / 100;
@@ -116,7 +116,6 @@ function runDueAutomations(db: DataSnapshot): boolean {
   const nowMs = Date.now();
   const nowIso = new Date(nowMs).toISOString();
 
-  // Auto-deploy compute reservations whose startAt has arrived
   for (const r of db.reservations) {
     const res = db.resources.find((x) => x.id === r.resourceId);
     if (res?.category === "COMPUTE" && r.status === "RESERVED" && res.status !== "MAINTENANCE") {
@@ -127,7 +126,6 @@ function runDueAutomations(db: DataSnapshot): boolean {
     }
   }
 
-  // Enforce overdue equipment penalties
   for (const l of db.loans) {
     if (l.checkoutAt && !l.returnedAt && !l.penaltyApplied && new Date(l.dueAt).getTime() < nowMs) {
       const r = db.reservations.find((x) => x.id === l.reservationId);
@@ -172,7 +170,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method === "OPTIONS") return res.status(204).end();
 
   const url = new URL(req.url || "/", "http://localhost");
-  const path = url.pathname.replace(/^\/api\/v1/, "") || "/";
+  const queryPath = url.searchParams.get("path");
+  const rawPath = queryPath ? (queryPath.startsWith("/") ? queryPath : `/${queryPath}`) : url.pathname.replace(/^\/api\/v1/, "");
+  const path = rawPath === "" ? "/" : rawPath;
   const method = req.method || "GET";
 
   try {
@@ -181,7 +181,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       await saveStore(db);
     }
 
-    // Health check endpoint
     if (method === "GET" && path === "/health") {
       return res.json({ status: "ok", storage: isNeonConfigured() ? "neon-postgres" : "memory-demo" });
     }

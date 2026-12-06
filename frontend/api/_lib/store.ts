@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 import { neon, type NeonQueryFunction } from "@neondatabase/serverless";
-import { hashPassword } from "./auth";
+import { hashPassword } from "./auth.js";
 
 export type UserRole = "STUDENT" | "TECHNICIAN";
 export type ResourceCategory = "COMPUTE" | "EQUIPMENT";
